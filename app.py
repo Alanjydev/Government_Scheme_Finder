@@ -3,14 +3,16 @@ import re
 from urllib.parse import urlparse
 from dotenv import load_dotenv
 from flask import Flask, render_template, request, redirect, url_for, flash, session, send_file
-from flask_wtf import FlaskForm
-from wtforms import StringField, SubmitField, SelectField
-from wtforms.validators import DataRequired
+from flask_wtf import FlaskForm  # type: ignore
+from wtforms import StringField, SubmitField, SelectField  # type: ignore
+from wtforms.validators import DataRequired  # type: ignore
 from io import BytesIO
 import json
 
-load_dotenv(override=True)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+load_dotenv(os.path.join(BASE_DIR, ".env"), override=True)
 os.environ.pop("OPENAI_API_KEY", None)
+
 
 from crewai_helpers import run_crewai_agent, run_crewai_search
 

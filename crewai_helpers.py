@@ -1,20 +1,23 @@
 import os
+from dotenv import load_dotenv
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+load_dotenv(os.path.join(BASE_DIR, ".env"), override=True)
+os.environ.pop("OPENAI_API_KEY", None)
+
 import sys
 import json
 import re
 import requests
-from dotenv import load_dotenv
 import bs4
 import urllib3
-from crewai import Agent, Task, Crew, Process
-from crewai.tools import BaseTool
+from crewai import Agent, Task, Crew, Process, LLM
+from crewai.tools import BaseTool  # type: ignore
+
+import crewai.llms.cache as crewai_cache  # type: ignore
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-load_dotenv(override=True)
-os.environ.pop("OPENAI_API_KEY", None)
-
-import crewai.llms.cache as crewai_cache
 if hasattr(crewai_cache, "mark_cache_breakpoint"):
     crewai_cache.mark_cache_breakpoint = lambda message: message
 
@@ -23,13 +26,19 @@ if hasattr(sys.stdout, "reconfigure"):
 if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
+
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY")
 SERPER_API_KEY = os.environ.get("SERPER_API_KEY")
 
-# CrewAI routes LLM calls through the installed provider packages.
-# Use the accessible Groq GPT OSS 20B model and the configured GROQ_API_KEY.
-EXTRACTOR_LLM = "groq/llama-3.3-70b-versatile"
-SEARCH_LLM = "groq/llama-3.3-70b-versatile"
+# Explicitly instantiate LLM objects to guarantee the correct API key is passed
+EXTRACTOR_LLM = LLM(
+    model="groq/llama-3.3-70b-versatile",
+    api_key=GROQ_API_KEY
+)
+SEARCH_LLM = LLM(
+    model="groq/llama-3.3-70b-versatile",
+    api_key=GROQ_API_KEY
+)
 
 
 def parse_ai_exception(exc):
